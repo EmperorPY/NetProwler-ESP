@@ -1,0 +1,68 @@
+import network # Scanner
+import neopixel # LED
+from machine import Pin # Buttons
+import time  # Delay
+
+AUTH_MODES = { # Wi-Fi security types
+    0: "OPEN (No password)",
+    1: "WEP (Outdated/weak)",
+    2: "WPA-PSK (Old personal)",
+    3: "WPA2-PSK (Standard home)",
+    4: "WPA/WPA2 (Mixed personal)",
+    5: "WPA2-ENT (School/work login)",
+    6: "WPA3-PSK (Modern personal)",
+    7: "WPA2/WPA3 (Mixed modern)",
+    8: "WAPI-PSK (China standard)",
+    9: "OWE (Encrypted open)",
+}
+
+boot_btn = Pin(0, Pin.IN, Pin.PULL_UP) # Button to trigger scan
+
+wlan = network.WLAN(network.STA_IF) # Wi-Fi interface
+wlan.active(True) # Enable Wi-Fi
+
+print("Ready! Press the BOOT button on the ESP32-S3 to scan Wi-Fi...")
+
+while True:
+    scanning = True
+
+    while scanning:
+        if boot_btn.value() == 0: # If button is pressed
+            print("Initiating nearby networks scan...")
+            time.sleep(0.5)
+        else:
+            continue
+        np = neopixel.NeoPixel(Pin(48), 1) # Enable led
+        np[0] = (0, 255, 255) # Cyan
+        np.write() # Show cyan
+        networks = wlan.scan() # Scan for networks
+        scanning = False # Stop scanning
+
+
+    if not networks: # If no networks found
+        np[0] = (255, 0, 0) # Red
+        np.write() # Show red
+        time.sleep(3)
+        np[0] = (0, 0, 0) # Off
+        np.write() # Turn off
+        continue # Go back to scanning
+
+    for net in networks:
+        np[0] = (0, 255, 0) # Green
+        np.write() # Show green
+        print((net[0].decode("utf-8") or "Hidden Network") + "    " +  "MAC: " + net[1].hex(":") + "    " + "Security: " + AUTH_MODES.get(net[4], f"OTHER({net[4]})") + "\n") # Print network info
+
+    time.sleep(1)
+
+    readycols = [(0, 255, 0), (0, 0, 0)]
+
+    for item in range(5):
+        for col in readycols: # Blink green and off
+            np[0] = col
+            np.write()
+            time.sleep(0.5)
+
+    np[0] = (0, 0, 0) # Off
+    np.write() # Turn off
+
+    print("Scan complete. Press BOOT button again to scan again.")
