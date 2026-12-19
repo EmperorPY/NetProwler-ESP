@@ -16,6 +16,24 @@ AUTH_MODES = { # Wi-Fi security types
     9: "OWE (Encrypted open)",
 }
 
+WIFI_CHANNELS = {
+    1: "Ch 1 (2.412 GHz - Clean/Non-overlapping)",
+    2: "Ch 2 (2.417 GHz - Overlaps Ch 1 & 6)",
+    3: "Ch 3 (2.422 GHz - Overlaps Ch 1 & 6)",
+    4: "Ch 4 (2.427 GHz - Overlaps Ch 1 & 6)",
+    5: "Ch 5 (2.432 GHz - Overlaps Ch 1 & 6)",
+    6: "Ch 6 (2.437 GHz - Clean/Non-overlapping)",
+    7: "Ch 7 (2.442 GHz - Overlaps Ch 6 & 11)",
+    8: "Ch 8 (2.447 GHz - Overlaps Ch 6 & 11)",
+    9: "Ch 9 (2.452 GHz - Overlaps Ch 6 & 11)",
+    10: "Ch 10 (2.457 GHz - Overlaps Ch 6 & 11)",
+    11: "Ch 11 (2.462 GHz - Clean/Non-overlapping)",
+    12: "Ch 12 (2.467 GHz - UK/EU extra channel)",
+    13: "Ch 13 (2.472 GHz - UK/EU extra channel)",
+    14: "Ch 14 (2.484 GHz - Japan only)",
+}
+
+
 boot_btn = Pin(0, Pin.IN, Pin.PULL_UP) # Button to trigger scan
 
 wlan = network.WLAN(network.STA_IF) # Wi-Fi interface
@@ -23,12 +41,24 @@ wlan.active(True) # Enable Wi-Fi
 
 print("Ready! Press the BOOT button on the ESP32-S3 to scan Wi-Fi...")
 
+def get_signal_label(rssi):
+    if rssi >= -65:
+        return f"{rssi} dBm (Excellent)"
+    elif rssi >= -78:
+        return f"{rssi} dBm (Good)"
+    elif rssi >= -87:
+        return f"{rssi} dBm (Fair)"
+    else:
+        return f"{rssi} dBm (Weak)"
+
+
+
 while True:
     scanning = True
 
     while scanning:
         if boot_btn.value() == 0: # If button is pressed
-            print("Initiating nearby networks scan...")
+            print("Initiating nearby networks scan...\n")
             time.sleep(0.5)
         else:
             continue
@@ -36,6 +66,8 @@ while True:
         np[0] = (0, 255, 255) # Cyan
         np.write() # Show cyan
         networks = wlan.scan() # Scan for networks
+        networks = wlan.scan()
+        networks.sort(key=lambda x: x[3], reverse=True)
         scanning = False # Stop scanning
 
 
@@ -50,11 +82,13 @@ while True:
     for net in networks:
         np[0] = (0, 255, 0) # Green
         np.write() # Show green
-        print((net[0].decode("utf-8") or "Hidden Network") + "    " +  "MAC: " + net[1].hex(":") + "    " + "Security: " + AUTH_MODES.get(net[4], f"OTHER({net[4]})") + "\n") # Print network info
+        print("NETWORK NAME: " + (net[0].decode("utf-8") or "Hidden Network") + "    " +  "MAC: " + net[1].hex(":") + "    " + "Security: " + AUTH_MODES.get(net[4], f"OTHER({net[4]})") + "    " +  "CHANNEL:" + WIFI_CHANNELS.get(net[2], f"Ch {net[2]} (Unknown)") + "    " + get_signal_label(net[3]) + "\n") # Print network info
 
     time.sleep(1)
 
     readycols = [(0, 255, 0), (0, 0, 0)]
+
+    print("Scan complete. Press BOOT button again to scan again.")
 
     for item in range(5):
         for col in readycols: # Blink green and off
@@ -64,5 +98,3 @@ while True:
 
     np[0] = (0, 0, 0) # Off
     np.write() # Turn off
-
-    print("Scan complete. Press BOOT button again to scan again.")
