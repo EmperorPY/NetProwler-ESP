@@ -1,4 +1,4 @@
-# NetProwler-ESP v1.0
+# NetProwler-ESP v1.1
 
 This is a hardware project I made building with MicroPython and an ESP32-S3.
 
@@ -16,6 +16,7 @@ NetProwler-ESP is a portable, hardware-based 2.4 GHz Wi-Fi network scanner and t
 - **Hidden Network Detection**: Automatically catches empty SSID broadcasts and labels them as `Hidden Network`
 - **SerialFlow Ready**: Streams clean, formatted telemetry lines over USB Serial (`115200` baud) to both Windows terminals and mobile apps like SerialFlow
 - **Standalone Execution**: Can be flashed as `main.py` to run independently off a phone, power bank, or wall adapter
+- **Shows Many Properties**: Strength, channels, security, name, MAC address.
 
 ## Hardware Controls & LED States
 
@@ -72,9 +73,12 @@ MicroPython, ESP32-S3-N8R2, `network`, `machine`, `neopixel`, `mpremote`, Serial
 - Replaced raw tuple dumps with clean, formatted strings displaying Network Name, MAC Address, and Security Type
 - Added fallback handling for hidden networks and unknown authentication codes
 - Wrapped the scanner in a continuous loop so unlimited scans can be triggered per session
+- Added channel and signal strength viewing and a cleaner viewing format 
 
 ## Future Improvements
 
-- Display signal strength (`RSSI` in dBm) and Wi-Fi channel numbers for each network
-- Color-code the onboard RGB LED based on the strongest nearby signal
-- Wireless Bluetooth Low Energy (BLE) UART streaming to SerialFlow without a USB cable
+- Color-code the onboard RGB LED based on the strongest nearby signal.
+- Wireless Bluetooth Low Energy (BLE) UART streaming to SerialFlow without a USB cable.
+- Summary of the whole scan like: 20 networks detected; 10 networks with excellent signal, 5 with good, 2 with fair signal and 3 with bad signal.
+- Show if public or not.
+- Colour code output text based on signal strength.
