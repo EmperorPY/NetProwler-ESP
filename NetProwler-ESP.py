@@ -16,7 +16,7 @@ AUTH_MODES = { # Wi-Fi security types
     9: "OWE (Encrypted open)",
 }
 
-WIFI_CHANNELS = {
+WIFI_CHANNELS = { # Wi-Fi channels with frequency and overlap info
     1: "Ch 1 (2.412 GHz - Clean/Non-overlapping)",
     2: "Ch 2 (2.417 GHz - Overlaps Ch 1 & 6)",
     3: "Ch 3 (2.422 GHz - Overlaps Ch 1 & 6)",
@@ -87,6 +87,23 @@ while True:
     time.sleep(1)
 
     readycols = [(0, 255, 0), (0, 0, 0)]
+
+    print(f"Total networks: {len(networks)}")
+
+    open_count = 0
+    for net in networks:
+        if net[4] == 0 or net[4] == 9:
+            open_count += 1
+    print(f"Open networks: {open_count}")
+
+    weak_count = 0
+    for net in networks:
+        if net[4] == 1:
+            weak_count += 1
+    print(f"Weak networks: {weak_count}")
+
+    secure_count = len(networks) - open_count - weak_count
+    print(f"Secure networks: {secure_count}")
 
     print("Scan complete. Press BOOT button again to scan again.")
 
