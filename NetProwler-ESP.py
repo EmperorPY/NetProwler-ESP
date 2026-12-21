@@ -86,7 +86,7 @@ while True:
 
     time.sleep(1)
 
-    readycols = [(0, 255, 0), (0, 0, 0)]
+    readycols = [(0, 0, 0), (0, 255, 0)]
 
     print(f"Total networks: {len(networks)}")
 
@@ -107,11 +107,28 @@ while True:
 
     print("Scan complete. Press BOOT button again to scan again.")
 
-    for item in range(5):
+    for item in range(3):
         for col in readycols: # Blink green and off
             np[0] = col
             np.write()
             time.sleep(0.5)
+
+    end_cols = []
+
+    if open_count > 0:
+        end_cols.append((255, 102, 0))  # Orange for open networks
+
+    if weak_count > 0:
+        end_cols.append((255, 255, 255))  # White for weak networks
+
+    if secure_count > 0:
+        end_cols.append((128, 0, 128))  # Purple for secure networks
+
+    for i in range(3):  
+        for col in end_cols:
+            np[0] = col
+            np.write()
+            time.sleep(1)
 
     np[0] = (0, 0, 0) # Off
     np.write() # Turn off
