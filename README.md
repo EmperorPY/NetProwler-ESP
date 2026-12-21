@@ -28,6 +28,9 @@ NetProwler-ESP is a portable, hardware-based 2.4 GHz Wi-Fi network scanner and t
 | **Solid Green LED** | Networks found and streaming over serial |
 | **Red LED** | No networks detected |
 | **Blinking Green LED** | Scan and serial output complete |
+| **Purple LED**| Secure networks detected|
+|**Orange LED**| Open networks detected|
+|**White LED**| Weak signal detected|
 
 ## How to run
 
