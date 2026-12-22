@@ -35,6 +35,7 @@ WIFI_CHANNELS = { # Wi-Fi channels with frequency and overlap info
 
 
 boot_btn = Pin(0, Pin.IN, Pin.PULL_UP) # Button to trigger scan
+np = neopixel.NeoPixel(Pin(48), 1) # Enable led
 
 wlan = network.WLAN(network.STA_IF) # Wi-Fi interface
 wlan.active(True) # Enable Wi-Fi
@@ -52,7 +53,6 @@ def get_signal_label(rssi):
         return f"{rssi} dBm (Weak)"
 
 
-
 while True:
     scanning = True
 
@@ -61,12 +61,11 @@ while True:
             print("Initiating nearby networks scan...\n")
             time.sleep(0.5)
         else:
+            time.sleep(0.05)
             continue
-        np = neopixel.NeoPixel(Pin(48), 1) # Enable led
         np[0] = (0, 255, 255) # Cyan
         np.write() # Show cyan
         networks = wlan.scan() # Scan for networks
-        networks = wlan.scan()
         networks.sort(key=lambda x: x[3], reverse=True)
         scanning = False # Stop scanning
 
@@ -82,29 +81,67 @@ while True:
     for net in networks:
         np[0] = (0, 255, 0) # Green
         np.write() # Show green
-        print("NETWORK NAME: " + (net[0].decode("utf-8") or "Hidden Network") + "    " +  "MAC: " + net[1].hex(":") + "    " + "Security: " + AUTH_MODES.get(net[4], f"OTHER({net[4]})") + "    " +  "CHANNEL:" + WIFI_CHANNELS.get(net[2], f"Ch {net[2]} (Unknown)") + "    " + get_signal_label(net[3]) + "\n") # Print network info
+        strength = get_signal_label(net[3])
+        print("NETWORK NAME: " + (net[0].decode("utf-8") or "Hidden Network") + "    " +  "MAC: " + net[1].hex(":") + "    " + "Security: " + AUTH_MODES.get(net[4], f"OTHER({net[4]})") + "    " +  "CHANNEL:" + WIFI_CHANNELS.get(net[2], f"Ch {net[2]} (Unknown)") + "    " + strength + "\n") # Print network info
 
     time.sleep(1)
 
     readycols = [(0, 0, 0), (0, 255, 0)]
 
-    print(f"Total networks: {len(networks)}")
+    print("STATISTICS\n----------------------------------------")    
+    print(f"Total networks: {len(networks)}\n----------------------------------------")
+    
+    # Signal strength counters
+    strong_nets = 0
+    medium_nets = 0
+    weak_nets = 0
+    excellent_nets = 0
 
-    open_count = 0
+
+    # CHANNEL COUNTERS
+    open_nets = 0
+    secure_nets = 0
+    foreign_nets = 0
+    home_networks = 0
+    school_business = 0
+    outdated_nets = 0
+
+    # FREQUENCY COUNTERS
+
     for net in networks:
         if net[4] == 0 or net[4] == 9:
-            open_count += 1
-    print(f"Open networks: {open_count}")
+            open_nets += 1
+        if net[4] != 0 and net[4] != 9 and net[4] != 1:
+            secure_nets += 1
+        if net[4] == 8:
+            foreign_nets += 1
+        if net[4] == 5:
+            school_business += 1
+        if net[4] == 3 or net[4] == 4 or net[4] == 6 or net[4] == 7:
+            home_networks += 1
+        if net[4] == 2 or net[4] == 1:
+            outdated_nets += 1
+        if net[3] >= -65:
+            excellent_nets += 1
+        elif net[3] >= -78:
+            strong_nets += 1
+        elif net[3] >= -87:
+            medium_nets += 1
+        else:
+            weak_nets += 1
 
-    weak_count = 0
-    for net in networks:
-        if net[4] == 1:
-            weak_count += 1
-    print(f"Weak networks: {weak_count}")
 
-    secure_count = len(networks) - open_count - weak_count
-    print(f"Secure networks: {secure_count}")
-
+    
+    print(f"Open networks: {open_nets}")
+    print(f"Secure networks: {secure_nets}")
+    print(f"Foreign networks: {foreign_nets}")
+    print(f"Home networks: {home_networks}")
+    print(f"School/business networks: {school_business}")
+    print(f"Outdated networks: {outdated_nets}\n----------------------------------------")
+    print(f"Excellent networks: {excellent_nets}")
+    print(f"Strong networks: {strong_nets}")
+    print(f"Medium networks: {medium_nets}")
+    print(f"Weak networks: {weak_nets}\n----------------------------------------")
     print("Scan complete. Press BOOT button again to scan again.")
 
     for item in range(3):
@@ -112,23 +149,6 @@ while True:
             np[0] = col
             np.write()
             time.sleep(0.5)
-
-    end_cols = []
-
-    if open_count > 0:
-        end_cols.append((255, 102, 0))  # Orange for open networks
-
-    if weak_count > 0:
-        end_cols.append((255, 255, 255))  # White for weak networks
-
-    if secure_count > 0:
-        end_cols.append((128, 0, 128))  # Purple for secure networks
-
-    for i in range(3):  
-        for col in end_cols:
-            np[0] = col
-            np.write()
-            time.sleep(1)
 
     np[0] = (0, 0, 0) # Off
     np.write() # Turn off
