@@ -79,6 +79,3 @@ MicroPython, ESP32-S3-N8R2, `network`, `machine`, `neopixel`, `mpremote`, Serial
 
 - Color-code the onboard RGB LED based on the strongest nearby signal.
 - Wireless Bluetooth Low Energy (BLE) UART streaming to SerialFlow without a USB cable.
-- Summary of the whole scan like: 20 networks detected; 10 networks with excellent signal, 5 with good, 2 with fair signal and 3 with bad signal.
-- Show if public or not.
-- Colour code output text based on signal strength.
