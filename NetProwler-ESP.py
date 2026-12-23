@@ -97,8 +97,13 @@ while True:
     weak_nets = 0
     excellent_nets = 0
 
+    # Chanel Counters
+    clean_channels = 0
+    overlapping_channels = 0
+    foreign_channels = 0
+    european_channels = 0
 
-    # CHANNEL COUNTERS
+    # Security Counters
     open_nets = 0
     secure_nets = 0
     foreign_nets = 0
@@ -127,17 +132,31 @@ while True:
             strong_nets += 1
         elif net[3] >= -87:
             medium_nets += 1
-        else:
+        elif net[3] < -87:
             weak_nets += 1
-
-
+        if net[2] in [1, 6, 11]:
+            clean_channels += 1
+        elif net[2 in [2, 3, 4, 5, 7, 8, 9, 10,]]:
+            overlapping_channels += 1
+        elif net[2] in [12, 13]:
+            european_channels += 1
+        elif net[2] > 13:
+            foreign_channels += 1
     
+
+
+    print("NETWORK ANALYSIS:")
     print(f"Open networks: {open_nets}")
     print(f"Secure networks: {secure_nets}")
     print(f"Foreign networks: {foreign_nets}")
     print(f"Home networks: {home_networks}")
     print(f"School/business networks: {school_business}")
     print(f"Outdated networks: {outdated_nets}\n----------------------------------------")
+    print(f"CHANNEL ANALYSIS:")
+    print(f"Clean channels: {clean_channels}")
+    print(f"Overlapping channels: {overlapping_channels}")
+    print(f"European channels: {european_channels}")
+    print(f"Foreign channels: {foreign_channels}\n----------------------------------------\nNETWORK QUALITY:")
     print(f"Excellent networks: {excellent_nets}")
     print(f"Strong networks: {strong_nets}")
     print(f"Medium networks: {medium_nets}")
